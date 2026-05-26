@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DOC911 // Inter-Dimensional Control — Sonic v4 (Final)</title>
+
+  <!-- Tailwind for prototype layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;700&family=JetBrains+Mono:wght@100;400&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg-obsidian:#04050a;
+      --neon-cyan:#1de9e6;
+      --neon-purple:#b879ff;
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:'Space Grotesk',sans-serif;
+      background:
+        radial-gradient(800px 500px at 8% 12%, rgba(29,233,230,0.035), transparent),
+        radial-gradient(700px 450px at 92% 88%, rgba(184,121,255,0.03), transparent),
+        linear-gradient(180deg,#02020a 0%,#060613 100%);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-y:auto;
+    }
+
+    .bg-stars{ position:fixed; inset:0; z-index:0; pointer-events:none;
+      background-image: radial-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), radial-gradient(rgba(255,255,255,0.012) 1px, transparent 1px);
+      background-size:120px 120px,40px 40px; animation:drift 40s linear infinite; mix-blend-mode:screen; opacity:.9;
+    }
+    @keyframes drift{ from{transform:translateY(0)} to{transform:translateY(-120px)} }
+
+    .glass-panel{ position:relative; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); backdrop-filter:blur(12px); border-radius:16px; border:1px solid rgba(255,255,255,0.04); box-shadow:0 8px 30px rgba(0,0,0,0.6); overflow:hidden; }
+    .electric-text{ background:linear-gradient(90deg,var(--neon-cyan),var(--neon-purple)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .mono{ font-family:'JetBrains Mono',monospace; letter-spacing:.08em; color:#cfeffd; }
+    .tactile{ display:inline-flex; align-items:center; justify-content:center; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.04); padding:8px 12px; border-radius:10px; cursor:pointer; transition:transform .12s; }
+    .tactile:active{ transform:translateY(1px); }
+
+    header#command-center{ min-height:84vh; display:flex; align-items:center; justify-content:center; position:relative; padding:40px 16px; z-index:10; }
+    .portal-ring{ position:absolute; inset:auto auto 10% 50%; transform:translateX(-50%); width:680px; height:680px; border-radius:50%; background: radial-gradient(circle at 30% 30%, rgba(29,233,230,0.035), transparent 20%), conic-gradient(from 200deg at 50% 50%, rgba(29,233,230,0.02), rgba(184,121,255,0.02)); filter:blur(48px); opacity:.7; mix-blend-mode:screen; }
+
+    .lever-track{ width:84px; height:200px; background:linear-gradient(180deg,#05101a,#041018); border-radius:14px; padding:10px; display:flex; align-items:flex-start; justify-content:center; box-shadow: inset 0 -6px 20px rgba(0,0,0,0.6); }
+    .lever-knob{ width:68px; height:68px; background: linear-gradient(180deg,#0ff7f3,#b879ff); border-radius:12px; display:flex; align-items:center; justify-content:center; color:#001; cursor:grab; user-select:none; box-shadow:0 10px 30px rgba(29,233,230,0.06); position:relative; }
+
+    .gauge-svg{ filter:drop-shadow(0 8px 20px rgba(29,233,230,0.05)); }
+    .meter-overlay{ position:absolute; bottom:2px; left:2px; right:2px; height:6px; background:rgba(0,0,0,0.2); border-radius:4px; overflow:hidden; }
+    .meter-fill{ height:100%; width:0%; background:linear-gradient(90deg,#60a5fa,#34d399); border-radius:4px; }
+
+    .player{ display:grid; grid-template-columns:1fr 360px; gap:18px; align-items:start; }
+    @media (max-width:980px){ .player{ grid-template-columns:1fr; } }
+
+    .gallery-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:18px; }
+    @media (max-width:1100px){ .gallery-grid{ grid-template-columns:repeat(3,1fr);} }
+    @media (max-width:720px){ .gallery-grid{ grid-template-columns:repeat(2,1fr);} }
+    @media (max-width:420px){ .gallery-grid{ grid-template-columns:1fr; } }
+
+    .photo-card{ position:relative; overflow:hidden; border-radius:12px; transition:transform .35s, box-shadow .35s; cursor:zoom-in; }
+    .photo-card img{ display:block; width:100%; height:220px; object-fit:cover; transition:transform .45s;}
+    .photo-card:hover{ transform:translateY(-8px) scale(1.02); box-shadow:0 18px 60px rgba(0,0,0,0.6); }
+    .photo-caption{ position:absolute; left:12px; bottom:12px; background: linear-gradient(180deg, rgba(0,0,0,0.28), rgba(0,0,0,0.48)); padding:8px 10px; border-radius:8px; backdrop-filter: blur(6px); font-size:13px; color:#e6eef8; display:flex; gap:8px; align-items:center; }
+
+    .lightbox-overlay{ position:fixed; inset:0; background: rgba(0,0,0,0.8); display:flex; align-items:center; justify-content:center; z-index:2000; padding:20px; }
+    .lightbox-content{ width:min(1200px,96%); max-height:92vh; overflow:auto; border-radius:14px; background: linear-gradient(180deg, rgba(8,10,16,0.96), rgba(8,10,16,0.98)); padding:18px; }
+
+    .meter-canvas{ width:100%; height:32px; background: rgba(0,0,0,0.18); border-radius:8px; display:block; }
+    .checkout-modal{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:3000; }
+    .checkout-panel{ width:520px; background:linear-gradient(180deg,#071021,#0b0f18); padding:18px; border-radius:12px; border:1px solid rgba(255,255,255,0.04); }
+
+    /* per-control meter small badge */
+    .control-meter { width:72px; height:8px; border-radius:6px; background:rgba(0,0,0,0.12); overflow:hidden; margin-left:8px; display:inline-block; vertical-align:middle; }
+    .control-meter .fill { height:100%; width:0%; background:linear-gradient(90deg,#22c1c3,#b879ff); transition:width .08s linear; }
+
+    .reverb-preset-select { min-width:160px; }
+    .panner-automation-select { min-width:160px; margin-left:8px; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-stars" aria-hidden="true"></div>
+
+  <!-- HERO -->
+  <header id="command-center" class="relative">
+    <div class="portal-ring" aria-hidden="true"></div>
+    <div class="relative z-10 text-center px-6 py-28 max-w-4xl mx-auto">
+      <div class="mb-6 inline-block glass-panel px-6 py-2 rounded-full">
+        <span class="mono text-xs text-cyan-200 uppercase">System Status: <span id="sysState">Dormant</span></span>
+        <span style="margin-left:12px" class="control-meter" id="masterControlMeter"><span class="fill"></span></span>
+      </div>
+
+      <h1 id="main-brand" class="text-7xl md:text-9xl font-bold tracking-tight mb-4 opacity-0 italic">DOC<span class="electric-text">911</span></h1>
+      <p id="sub-brand" class="text-lg md:text-2xl font-light text-slate-400 tracking-widest max-w-2xl mx-auto opacity-0">TRAVELLER • ARTIST • DIMENSIONAL ARCHITECT</p>
+      <div id="cta-container" class="mt-12 opacity-0">
+        <button id="jumpBtn" class="tactile" title="Initiate Dimensional Jump">INITIATE DIMENSIONAL JUMP</button>
+        <button id="uploadImagesBtn" class="tactile ml-4" title="Upload images to replace gallery placeholders">Upload Images</button>
+        <input id="imageUploader" type="file" accept="image/*" multiple style="display:none" />
+      </div>
+    </div>
+  </header>
+
+  <!-- ABOUT -->
+  <section id="about" class="relative py-20 md:py-32 px-6 md:px-20" aria-labelledby="about-heading">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+        <div class="glass-panel p-6 md:p-8 col-span-1">
+          <div class="w-full h-48 rounded-lg bg-gradient-to-tr from-cyan-700/30 to-purple-700/20 mb-4 flex items-center justify-center">
+            <div class="text-center">
+              <div class="text-xs mono text-cyan-200">IDENTITY</div>
+              <div class="text-2xl font-bold mt-2 electric-text">DOC911</div>
+              <div class="mono text-sm text-slate-300 mt-1">Inter-Dimensional Traveller</div>
+            </div>
+          </div>
+
+          <p class="text-slate-300 leading-relaxed text-sm">
+            DOC911 navigates the seams between realities — collecting sound, light, and impressions.
+          </p>
+          <div class="mt-6 flex gap-3">
+            <button id="logBtn" class="tactile">Read Logbook</button>
+            <button id="bio-toggle" class="tactile">Expand Story</button>
+          </div>
+        </div>
+
+        <div class="col-span-2 space-y-6">
+          <div class="glass-panel p-6 md:p-8">
+            <h2 id="about-heading" class="text-3xl md:text-4xl font-bold mb-2">The Traveller's Chronicle</h2>
+            <p class="text-slate-300 leading-relaxed">
+              Born between the seams of two dying constellations, DOC911 learned to map the intangible.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <article class="node glass-panel p-4 md:p-6 tactile preview-trigger" tabindex="0" data-preview="0">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-cyan-500 to-purple-500"></div>
+                <div>
+                  <h3 class="font-semibold text-lg">Nebula Market — Lumen District</h3>
+                  <p class="text-sm text-slate-400 mt-1">Found instruments that hum like rain on microglass.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="node glass-panel p-4 md:p-6 tactile preview-trigger" tabindex="0" data-preview="1">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-500"></div>
+                <div>
+                  <h3 class="font-semibold text-lg">Glass Sea — Dimension V.12</h3>
+                  <p class="text-sm text-slate-400 mt-1">Captured light-songs reflected across a crystalline tide.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="node glass-panel p-4 md:p-6 tactile preview-trigger" tabindex="0" data-preview="2">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-cyan-400 to-teal-400"></div>
+                <div>
+                  <h3 class="font-semibold text-lg">Ashfall Archives — Ruins of Oru</h3>
+                  <p class="text-sm text-slate-400 mt-1">Recovered photographic plates with interleaved poetry.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div id="expanded-bio" class="mt-6 glass-panel p-6 md:p-8 hidden" aria-hidden="true">
+            <h4 class="text-xl font-semibold mb-2">Expanded Logbook</h4>
+            <p class="text-slate-300 leading-relaxed">Expanded details...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONSOLE -->
+  <section id="console" class="relative py-20 md:py-32 px-6 md:px-20" aria-labelledby="console-heading">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex items-center justify-between mb-8">
+        <h2 id="console-heading" class="text-3xl md:text-4xl font-bold">Control Console — DIMENSIONAL NAV</h2>
+        <div class="mono text-sm text-slate-400">Realtime Telemetry • Spatialized Audio</div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-6 items-start">
+        <div class="glass-panel p-6 space-y-4">
+          <h3 class="font-semibold mb-2">Manual Controls</h3>
+          <p class="text-sm text-slate-400">Drag lever to shape filter cutoff and stereo pan. Select LFO shape for modulation.</p>
+
+          <div class="flex items-center gap-6">
+            <div class="flex flex-col items-center">
+              <div class="mono text-xs mb-2">Stability Lever <span class="control-meter" id="leverMeter"><span class="fill"></span></span></div>
+              <div id="lever-track" class="lever-track p-2 flex items-start justify-center" role="application">
+                <div id="lever-knob" class="lever-knob" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                  <div class="mono text-xs">50</div>
+                </div>
+              </div>
+              <div class="text-xs text-slate-400 mt-2 mono">Drag / Arrow keys</div>
+            </div>
+
+            <div class="flex-1 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="mono text-xs">Power</div>
+                  <div class="text-sm">AUDIO ENGINE</div>
+                </div>
+                <div class="flex items-center">
+                  <button id="powerToggle" class="tactile" aria-pressed="false">OFF</button>
+                  <div class="control-meter ml-2" id="powerMeter"><span class="fill"></span></div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="mono text-xs">Pulse Mode</div>
+                  <div class="text-sm">PHASE PULSING</div>
+                </div>
+                <div class="flex items-center">
+                  <button id="pulseToggle" class="tactile" aria-pressed="false">OFF</button>
+                  <div class="control-meter ml-2" id="pulseMeter"><span class="fill"></span></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="mono text-xs">Frequency Set</div>
+                <input id="freqInput" type="range" min="0" max="100" value="50" class="w-full mt-2">
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div class="mono text-xs">LFO Shape</div>
+                <select id="lfoShape" class="ml-2 tactile">
+                  <option value="sine">Sine</option>
+                  <option value="triangle">Triangle</option>
+                  <option value="square">Square</option>
+                  <option value="sawtooth">Sawtooth</option>
+                </select>
+                <div class="mono text-xs ml-4">LFO Speed</div>
+                <input id="lfoSpeed" type="range" min="0.05" max="6" step="0.05" value="0.25" style="width:120px" />
+              </div>
+
+              <div class="flex items-center gap-2 mt-2">
+                <div class="mono text-xs">Reverb Preset</div>
+                <select id="reverbPreset" class="reverb-preset-select tactile">
+                  <option value="small">Small Room</option>
+                  <option value="hall">Hall</option>
+                  <option value="cathedral">Cathedral</option>
+                  <option value="alien">Alien Plate</option>
+                </select>
+
+                <div class="mono text-xs ml-3">Panner Automation</div>
+                <select id="pannerAutomation" class="panner-automation-select tactile">
+                  <option value="off">Off</option>
+                  <option value="slow">Slow</option>
+                  <option value="orbit">Orbit</option>
+                  <option value="random">Random</option>
+                </select>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel p-6 flex flex-col items-center justify-center">
+          <h3 class="font-semibold mb-3">Dimensional Stability Gauge</h3>
+          <div class="relative w-52 h-52">
+            <svg class="gauge-svg w-52 h-52" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="44" stroke="rgba(255,255,255,0.06)" stroke-width="12" fill="none"></circle>
+              <circle id="gauge-arc" cx="60" cy="60" r="44" stroke="url(#grad1)" stroke-width="12" stroke-linecap="round" fill="none" stroke-dasharray="276.46" stroke-dashoffset="138.23"></circle>
+              <defs><linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--neon-cyan)"/><stop offset="100%" stop-color="var(--neon-purple)"/></linearGradient></defs>
+            </svg>
+
+            <div id="stabilityReadout" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <div class="mono text-xs text-cyan-300">STABILITY</div>
+              <div id="stabilityValue" class="text-3xl font-bold electric-text">50</div>
+              <div id="stabilityState" class="text-xs text-slate-400 mt-1">Nominal</div>
+            </div>
+          </div>
+
+          <div class="mt-6 w-full">
+            <div class="mono text-xs mb-1">Drone Meter</div>
+            <canvas id="droneMeter" class="meter-canvas" width="400" height="32"></canvas>
+            <div class="mono text-xs mt-3 mb-1">Master Meter</div>
+            <canvas id="masterMeter" class="meter-canvas" width="400" height="32"></canvas>
+          </div>
+
+        </div>
+
+        <div class="glass-panel p-6 space-y-4">
+          <h3 class="font-semibold">Telemetry</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-3 rounded-md">
+              <div class="mono text-xs text-cyan-300">Phase</div>
+              <div id="tele-phase" class="text-lg font-semibold">0.00</div>
+            </div>
+            <div class="p-3 rounded-md">
+              <div class="mono text-xs text-purple-300">Flux</div>
+              <div id="tele-flux" class="text-lg font-semibold">0.00</div>
+            </div>
+            <div class="p-3 rounded-md">
+              <div class="mono text-xs text-green-300">Temp</div>
+              <div id="tele-temp" class="text-lg font-semibold">0K</div>
+            </div>
+            <div class="p-3 rounded-md">
+              <div class="mono text-xs text-slate-300">Ping</div>
+              <div id="tele-ping" class="text-lg font-semibold">— ms</div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <div class="mono text-xs text-slate-400">Event Log</div>
+            <div id="eventLog" class="mt-2 h-28 overflow-y-auto p-3 rounded-md bg-black/30 mono text-sm text-slate-200">• Console online</div>
+          </div>
+
+          <div class="mt-4 flex gap-2 justify-end">
+            <button id="engageBtn" class="px-3 py-2 tactile">ENGAGE</button>
+            <button id="resetBtn" class="px-3 py-2 tactile">RESET</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MUSIC STUDIO -->
+  <section id="music" class="relative py-20 md:py-32 px-6 md:px-20" aria-labelledby="music-heading">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex items-center justify-between mb-8">
+        <h2 id="music-heading" class="text-3xl md:text-4xl font-bold">Music Studio — Audio Lab</h2>
+        <div class="mono text-sm text-slate-400">Sample Tracks • Granular Textures</div>
+      </div>
+
+      <div class="glass-panel p-6">
+        <div class="player">
+          <div class="space-y-6 pr-6">
+            <div class="flex items-center gap-4">
+              <button id="prevTrack" class="play-btn tactile">⏮</button>
+              <button id="playPause" class="play-btn tactile">▶</button>
+              <button id="nextTrack" class="play-btn tactile">⏭</button>
+              <div class="control-meter ml-2" id="playMeter"><span class="fill"></span></div>
+
+              <div class="ml-4">
+                <div id="nowTitle" class="font-semibold text-lg">Loading tracks…</div>
+                <div id="nowMeta" class="mono text-xs text-slate-400">—</div>
+              </div>
+            </div>
+
+            <div>
+              <canvas id="wavePreview" width="1024" height="160"></canvas>
+              <div class="mt-2 mono text-xs text-slate-400">Waveform preview</div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="mono text-xs text-slate-400" id="curTime">0:00</div>
+              <input id="seek" type="range" min="0" max="1000" value="0" class="flex-1" />
+              <div class="mono text-xs text-slate-400" id="durTime">0:00</div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="mono text-xs text-slate-400">Volume</div>
+              <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" style="width:160px" />
+              <button id="buyNow" class="px-3 py-2 tactile ml-auto">Buy Now</button>
+            </div>
+
+            <div>
+              <div class="mono text-xs text-slate-400 mb-2">Playlist</div>
+              <div id="playlist" class="grid gap-2"></div>
+              <button id="playGranular" class="tactile mt-3">Play Granular Texture</button>
+            </div>
+          </div>
+
+          <div class="pl-6">
+            <div class="glass-panel p-4">
+              <canvas id="visualizer" width="640" height="200" aria-label="Audio visualizer"></canvas>
+              <div class="mt-4">
+                <div class="mono text-xs text-slate-400">Analyzer</div>
+                <div id="analyzerInfo" class="text-sm text-slate-300 mt-1">Realtime frequency visualization</div>
+              </div>
+            </div>
+
+            <div class="mt-4 glass-panel p-4">
+              <h4 class="font-semibold">Track Notes</h4>
+              <div id="trackNotes" class="mono text-sm text-slate-400 mt-2">Warm drone + spatial reverb; granular preview available.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHOTOGRAPHY -->
+  <section id="portfolio" class="relative py-20 md:py-32 px-6 md:px-20" aria-labelledby="portfolio-heading">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex items-center justify-between mb-8">
+        <h2 id="portfolio-heading" class="text-3xl md:text-4xl font-bold">Photography — Places I've Traveled</h2>
+        <div class="mono text-sm text-slate-400">Click to open • Buy prints • Download</div>
+      </div>
+
+      <div class="glass-panel p-6">
+        <p class="text-slate-300 mb-6">Curated plates collected from DOC911's journeys.</p>
+        <div id="gallery" class="gallery-grid" role="list" aria-label="Photography gallery"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="lightboxRoot" aria-hidden="true"></div>
+  <div id="checkoutRoot" aria-hidden="true"></div>
+
+  <script>
+  /* =========================
+     Audio core & master routing (re-used and extended)
+     ========================= */
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  const audioCtx = new AudioContext();
+
+  const masterGain = audioCtx.createGain(); masterGain.gain.value = 0.85;
+  const masterAnalyser = audioCtx.createAnalyser(); masterAnalyser.fftSize = 2048;
+  masterAnalyser.connect(masterGain);
+  masterGain.connect(audioCtx.destination);
+
+  // Reverb send chain
+  const convolver = audioCtx.createConvolver();
+  const reverbWet = audioCtx.createGain(); reverbWet.gain.value = 0.18;
+  const reverbDry = audioCtx.createGain(); reverbDry.gain.value = 1.0;
+  convolver.connect(reverbWet); reverbWet.connect(masterAnalyser);
+  reverbDry.connect(masterAnalyser);
+  reverbDry.connect(masterAnalyser); // ensure dry goes into master analyser then to masterGain
+
+  // procedural impulse function (used for reverb presets)
+  function createImpulse(seconds = 2.5, decay = 2.2, reverse = false, brightness = 0.6){
+    const rate = audioCtx.sampleRate;
+    const length = Math.floor(rate * seconds);
+    const impulse = audioCtx.createBuffer(2, length, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      for (let i = 0; i < length; i++){
+        const n = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+        // brightness: mix in slight HF emphasis
+        let val = n * (0.6 + brightness*0.4);
+        if (reverse) data[length - i - 1] = val;
+        else data[i] = val;
+      }
+    }
+    return impulse;
+  }
+
+  // drone-specific analyser & panner
+  const droneAnalyser = audioCtx.createAnalyser(); droneAnalyser.fftSize = 512;
+  const dronePanner = audioCtx.createStereoPanner();
+  dronePanner.connect(droneAnalyser);
+  // send droneAnalyser -> reverbDry and to masterAnalyser chain via reverbDry/reverbWet
+  droneAnalyser.connect(reverbDry);
+
+  // UIAudio object extended with desired features
+  const UIAudio = {
+    droneNodes: null,
+    shimmerNoiseNode: null,
+    lfo: null,
+    lfoGain: null,
+    droneGain: null,
+    filter: null,
+    panner: dronePanner,
+    pannerAutomationTimer: null,
+    pannerAutomationMode: 'off',
+    reverbPreset: 'small',
+
+    ensureDrone() {
+      if (this.droneNodes) return;
+      // Darker subby drone with airy shimmer:
+      // - Two detuned saw oscillators (low)
+      // - Sub sine
+      // - Lowpass filter for warmth
+      // - Small waveshaper for harmonic content
+      // - Airy shimmer: highpass filtered noise fed at low gain through reverb to produce shimmer tail
+      const o1 = audioCtx.createOscillator(); o1.type = 'sawtooth';
+      const o2 = audioCtx.createOscillator(); o2.type = 'sawtooth';
+      o1.frequency.value = 55; o2.frequency.value = 55;
+      o2.detune.value = 10; // cents for slight beating
+
+      const sub = audioCtx.createOscillator(); sub.type = 'sine'; sub.frequency.value = 27.5;
+
+      // filter: warm lowpass
+      const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 700; filter.Q.value = 0.9;
+
+      // waveshaper for harmonic richness (gentle)
+      const waveshaper = audioCtx.createWaveShaper(); waveshaper.curve = makeDistortionCurve(6); waveshaper.oversample = '2x';
+
+      const g = audioCtx.createGain(); g.gain.value = 0.0001;
+      waveshaper.connect(filter); filter.connect(g);
+
+      // shimmer: noise -> highpass -> small gain -> convolver/reverb
+      const noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+      const noiseData = noiseBuf.getChannelData(0); for (let i=0;i<noiseData.length;i++) noiseData[i] = (Math.random()*2-1)*Math.exp(-i/noiseData.length);
+      const noiseSrc = audioCtx.createBufferSource(); noiseSrc.buffer = noiseBuf; noiseSrc.loop = true;
+      const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000;
+      const noiseGain = audioCtx.createGain(); noiseGain.gain.value = 0.001;
+      noiseSrc.connect(hp); hp.connect(noiseGain);
+      // send shimmer to convolver and dry path
+      noiseGain.connect(convolver); noiseGain.connect(reverbDry);
+      noiseSrc.start();
+
+      // connect oscillators to waveshaper
+      o1.connect(waveshaper); o2.connect(waveshaper);
+      // sub bypasses waveshaper -> direct to gain for low end
+      sub.connect(g);
+
+      // connect combined into panner -> droneAnalyser
+      g.connect(this.panner); this.panner.connect(droneAnalyser); droneAnalyser.connect(reverbDry);
+
+      // send an additional copy to convolver for wet tail
+      const sendGain = audioCtx.createGain(); sendGain.gain.value = 0.6;
+      g.connect(sendGain); sendGain.connect(convolver);
+
+      o1.start(); o2.start(); sub.start();
+
+      // LFO for amplitude/pulse
+      const lfo = audioCtx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.25;
+      const lfoGain = audioCtx.createGain(); lfoGain.gain.value = 0.0;
+      lfo.connect(lfoGain);
+      lfo.start();
+
+      // route lfo to drone gain (we'll attach below)
+      this.droneNodes = { o1, o2, sub, noiseSrc, sendGain };
+      this.droneGain = g;
+      this.filter = filter;
+      this.lfo = lfo;
+      this.lfoGain = lfoGain;
+    },
+
+    setDronePower(on) {
+      this.ensureDrone();
+      const now = audioCtx.currentTime;
+      if (on) {
+        this.droneGain.gain.cancelScheduledValues(now);
+        this.droneGain.gain.setValueAtTime(this.droneGain.gain.value || 0.0001, now);
+        this.droneGain.gain.exponentialRampToValueAtTime(0.35, now + 0.8);
+      } else {
+        this.droneGain.gain.cancelScheduledValues(now);
+        this.droneGain.gain.setValueAtTime(this.droneGain.gain.value, now);
+        this.droneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+      }
+    },
+
+    setFilterCutoff(value) {
+      this.ensureDrone();
+      // map 0..100 -> 60..7000 (darker mapping)
+      const freq = 60 + (value / 100) * (7000 - 60);
+      this.filter.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.06);
+      // panning map
+      const pan = ((value / 100) * 2) - 1; // -1..1
+      this.panner.pan.setTargetAtTime(pan, audioCtx.currentTime, 0.12);
+    },
+
+    setPulse(enabled) {
+      this.ensureDrone();
+      if (enabled) {
+        // route LFO to gain amplitude (via param automation)
+        try { this.lfoGain.disconnect(); } catch(e){}
+        // create a gain node that will modulate droneGain.gain using setValueCurve or automation
+        // WebAudio doesn't allow connecting audio-rate node to AudioParam in all browsers for gain param; we emulate by periodically updating gain if audioRate not allowed.
+        try {
+          // try audio-rate connection (some browsers allow)
+          this.lfoGain.connect(this.droneGain.gain);
+          this.lfoGain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+        } catch (err) {
+          // fallback: schedule periodic ramping (approx)
+          this.lfoGain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+          // We'll just keep isPulseOn flag and create JS-side amplitude modulation as fallback (handled elsewhere)
+        }
+      } else {
+        try { this.lfoGain.disconnect(this.droneGain.gain); } catch(e){}
+      }
+      this.isPulseOn = enabled;
+    },
+
+    setLfoShape(shape) { if (this.lfo) try { this.lfo.type = shape; } catch(e){} },
+    setLfoSpeed(hz) { if (this.lfo) this.lfo.frequency.setTargetAtTime(hz, audioCtx.currentTime, 0.02); },
+
+    playGranularTexture(duration = 5, density = 40) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const len = Math.floor(audioCtx.sampleRate * 1.2);
+      const buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / len);
+      for (let i=0;i<density;i++){
+        const start = audioCtx.currentTime + i * (duration/density);
+        const src = audioCtx.createBufferSource(); src.buffer = buffer;
+        src.playbackRate.value = 0.5 + Math.random()*1.6;
+        const g = audioCtx.createGain(); g.gain.value = 0.0001;
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(0.12*Math.random(), start+0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, start+0.15 + Math.random()*0.6);
+        const f = audioCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value = 200 + Math.random()*2500;
+        src.connect(f); f.connect(g); g.connect(convolver); g.connect(reverbDry);
+        src.start(start); src.stop(start + 0.6 + Math.random()*0.9);
+      }
+    },
+
+    playUISound(type, opts = {}) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      if (type === 'click') {
+        const o = audioCtx.createOscillator(); o.type = 'sine'; o.frequency.value = opts.pitch || 1000;
+        const g = audioCtx.createGain(); g.gain.value = 0.0001;
+        o.connect(g); g.connect(convolver); g.connect(masterAnalyser);
+        g.gain.linearRampToValueAtTime(0.12, now + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+        o.start(now); o.stop(now + 0.14);
+      } else if (type === 'toggle') {
+        const o = audioCtx.createOscillator(); o.type = 'triangle'; o.frequency.value = opts.pitch || 420;
+        const g = audioCtx.createGain(); g.gain.value = 0.0001;
+        o.connect(g); g.connect(convolver); g.connect(masterAnalyser);
+        g.gain.linearRampToValueAtTime(0.08, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        o.start(now); o.stop(now + 0.24);
+      } else if (type === 'engage') {
+        const o = audioCtx.createOscillator(); o.type = 'sawtooth';
+        const g = audioCtx.createGain(); g.gain.value = 0.0001;
+        const filt = audioCtx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 200;
+        o.connect(filt); filt.connect(g); g.connect(convolver); g.connect(masterAnalyser);
+        o.frequency.setValueAtTime(60, now);
+        o.frequency.exponentialRampToValueAtTime(680, now + 1.2);
+        g.gain.linearRampToValueAtTime(0.6, now + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+        o.start(now); o.stop(now + 1.4);
+      } else if (type === 'lever') {
+        const val = opts.value || 50;
+        const o = audioCtx.createOscillator(); o.type = 'triangle'; o.frequency.value = 160 + val * 5;
+        const g = audioCtx.createGain(); g.gain.value = 0.0001;
+        o.connect(g); g.connect(convolver); g.connect(masterAnalyser);
+        g.gain.linearRampToValueAtTime(0.06, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        o.start(now); o.stop(now + 0.12);
+      }
+    },
+
+    setReverbPreset(name) {
+      // generate and assign convolver.buffer with different presets
+      this.reverbPreset = name;
+      if (name === 'small') { convolver.buffer = createImpulse(0.8, 1.6, false, 0.5); reverbWet.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.1); }
+      else if (name === 'hall') { convolver.buffer = createImpulse(2.5, 2.2, false, 0.7); reverbWet.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.1); }
+      else if (name === 'cathedral') { convolver.buffer = createImpulse(4.2, 3.2, false, 0.9); reverbWet.gain.setTargetAtTime(0.34, audioCtx.currentTime, 0.1); }
+      else if (name === 'alien') { convolver.buffer = createImpulse(3.0, 1.2, true, 1.0); reverbWet.gain.setTargetAtTime(0.4, audioCtx.currentTime, 0.1); }
+    },
+
+    setPannerAutomation(mode = 'off') {
+      // mode: off, slow, orbit, random
+      this.pannerAutomationMode = mode;
+      // clear existing timer
+      if (this.pannerAutomationTimer) { clearInterval(this.pannerAutomationTimer); this.pannerAutomationTimer = null; }
+      if (mode === 'off') { return; }
+      if (!this.droneNodes) this.ensureDrone();
+
+      if (mode === 'slow') {
+        // smooth slow LFO via oscillator controlling pan
+        const osc = audioCtx.createOscillator(); osc.type = 'sine'; osc.frequency.value = 0.06;
+        const g = audioCtx.createGain(); g.gain.value = 0.8;
+        osc.connect(g); g.connect(this.panner.pan); // audio-rate may not be allowed; fallback handled below
+        try { osc.start(); } catch(e){}
+        this.pannerAutomationTimer = { osc, g };
+      } else if (mode === 'orbit') {
+        const osc = audioCtx.createOscillator(); osc.type = 'sine'; osc.frequency.value = 0.25;
+        const g = audioCtx.createGain(); g.gain.value = 0.95;
+        osc.connect(g); g.connect(this.panner.pan);
+        try { osc.start(); } catch(e){}
+        this.pannerAutomationTimer = { osc, g };
+      } else if (mode === 'random') {
+        // random step updates via JS interval
+        this.pannerAutomationTimer = setInterval(()=> {
+          const target = (Math.random()*2 - 1);
+          this.panner.pan.setTargetAtTime(target, audioCtx.currentTime, 0.6);
+        }, 600);
+      }
+    },
+
+    stopPannerAutomation() {
+      if (this.pannerAutomationTimer) {
+        if (this.pannerAutomationTimer.osc) try{ this.pannerAutomationTimer.osc.stop(); }catch(e){}
+        if (typeof this.pannerAutomationTimer === 'object' && !this.pannerAutomationTimer.osc) clearInterval(this.pannerAutomationTimer);
+        this.pannerAutomationTimer = null;
+      }
+    }
+  };
+
+  // helper: distortion curve
+  function makeDistortionCurve(amount) {
+    const k = typeof amount === 'number' ? amount : 50;
+    const n_samples = 44100;
+    const curve = new Float32Array(n_samples);
+    const deg = Math.PI / 180;
+    for (let i = 0; i < n_samples; ++i) {
+      const x = (i * 2) / n_samples - 1;
+      curve[i] = ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
+    }
+    return curve;
+  }
+
+  // connect reverbDry/wet into masterAnalyser chain (already connected to masterGain)
+  reverbDry.connect(masterAnalyser); reverbWet.connect(masterAnalyser); masterAnalyser.connect(masterGain);
+
+  /* =========================
+     UI bindings & per-control meters
+     ========================= */
+  const leverKnob = document.getElementById('lever-knob');
+  const freqInput = document.getElementById('freqInput');
+  const gaugeArc = document.getElementById('gauge-arc');
+  const stabilityValue = document.getElementById('stabilityValue');
+  const stabilityState = document.getElementById('stabilityState');
+  const powerToggle = document.getElementById('powerToggle');
+  const pulseToggle = document.getElementById('pulseToggle');
+  const lfoShape = document.getElementById('lfoShape');
+  const lfoSpeed = document.getElementById('lfoSpeed');
+  const eventLog = document.getElementById('eventLog');
+  const engageBtn = document.getElementById('engageBtn');
+  const jumpBtn = document.getElementById('jumpBtn');
+  const uploadBtn = document.getElementById('uploadImagesBtn');
+  const imageUploader = document.getElementById('imageUploader');
+  const reverbPresetSelect = document.getElementById('reverbPreset');
+  const pannerAutomationSelect = document.getElementById('pannerAutomation');
+
+  function logEvent(msg) {
+    eventLog.innerHTML = `• ${msg}<br>` + eventLog.innerHTML;
+  }
+
+  function vibrate(pattern = 10) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e){}
+  }
+
+  /* per-control meter elements */
+  const masterControlMeterFill = document.querySelector('#masterControlMeter .fill');
+  const leverMeterFill = document.querySelector('#leverMeter .fill');
+  const powerMeterFill = document.querySelector('#powerMeter .fill');
+  const pulseMeterFill = document.querySelector('#pulseMeter .fill');
+  const playMeterFill = document.querySelector('#playMeter .fill');
+
+  // Lever interactions
+  (function initLever() {
+    let dragging = false;
+    const track = document.getElementById('lever-track');
+    function rect(){ return track.getBoundingClientRect(); }
+    leverKnob.addEventListener('pointerdown', (e) => {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      leverKnob.setPointerCapture(e.pointerId);
+      dragging = true; UIAudio.playUISound('click'); vibrate(8);
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const r = rect();
+      const relative = Math.max(0, Math.min(1, (r.bottom - e.clientY) / r.height));
+      const v = Math.round(relative * 100);
+      setLeverValue(v); UIAudio.playUISound('lever', { value: v });
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      const cur = Number(freqInput.value);
+      const settle = Math.round(Math.max(0, Math.min(100, cur + (Math.random()*8 - 4))));
+      gsap.to(freqInput, { value: settle, duration: 0.5, onUpdate: () => setLeverValue(Number(freqInput.value)) });
+      vibrate([10]);
+    });
+
+    leverKnob.addEventListener('keydown', (e) => {
+      let v = Number(freqInput.value);
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') v = Math.min(100, v + 2);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') v = Math.max(0, v - 2);
+      setLeverValue(v); UIAudio.playUISound('lever', { value: v }); vibrate(6);
+    });
+
+    freqInput.addEventListener('input', (e) => {
+      setLeverValue(Number(e.target.value)); UIAudio.playUISound('lever', { value: Number(e.target.value) });
+    });
+
+    function setLeverValue(v) {
+      v = Math.round(v);
+      freqInput.value = v;
+      leverKnob.setAttribute('aria-valuenow', v);
+      leverKnob.querySelector('div').textContent = v;
+      const circumference = 2 * Math.PI * 44;
+      const dash = circumference * (1 - (v / 100));
+      gaugeArc.style.strokeDashoffset = String(dash);
+      stabilityValue.textContent = v;
+      stabilityState.textContent = v > 80 ? 'Critical' : (v > 50 ? 'Nominal' : 'Stable');
+      document.getElementById('tele-phase').textContent = (v * 0.02).toFixed(2);
+      document.getElementById('tele-flux').textContent = (v * 0.015).toFixed(2);
+      document.getElementById('tele-temp').textContent = `${Math.round(273 + v * 0.1)}K`;
+      document.getElementById('tele-ping').textContent = `${Math.max(10, Math.round(200 - v))} ms`;
+
+      // map lever to filter cutoff and panner
+      UIAudio.setFilterCutoff(v);
+      // meter fill for lever (based on v)
+      leverMeterFill.style.width = Math.min(100, Math.max(2, v)) + '%';
+    }
+
+    setLeverValue(50);
+  })();
+
+  // Power & Pulse toggles
+  powerToggle.addEventListener('click', () => {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const state = powerToggle.getAttribute('aria-pressed') === 'true';
+    powerToggle.setAttribute('aria-pressed', String(!state));
+    powerToggle.textContent = state ? 'OFF' : 'ON';
+    UIAudio.playUISound('toggle', { pitch: state ? 360 : 480 });
+    UIAudio.setDronePower(!state);
+    document.getElementById('sysState').textContent = (!state) ? 'Audio Active' : 'Dormant';
+    logEvent(`Audio ${!state ? 'enabled' : 'disabled'}`);
+    vibrate(12);
+    powerMeterFill.style.width = (!state) ? '85%' : '6%';
+  });
+
+  pulseToggle.addEventListener('click', () => {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const state = pulseToggle.getAttribute('aria-pressed') === 'true';
+    pulseToggle.setAttribute('aria-pressed', String(!state));
+    pulseToggle.textContent = !state ? 'ON' : 'OFF';
+    UIAudio.playUISound('toggle', { pitch: 560 });
+    UIAudio.setPulse(!state);
+    logEvent(`Pulse mode ${!state ? 'on' : 'off'}`);
+    vibrate(8);
+    pulseMeterFill.style.width = (!state) ? '68%' : '6%';
+  });
+
+  lfoShape.addEventListener('change', (e) => { UIAudio.setLfoShape(e.target.value); UIAudio.playUISound('click', { pitch: 1200 }); logEvent(`LFO shape: ${e.target.value}`); });
+  lfoSpeed.addEventListener('input', (e) => { UIAudio.setLfoSpeed(Number(e.target.value)); logEvent(`LFO speed: ${Number(e.target.value).toFixed(2)}Hz`); });
+
+  // reverb preset selection
+  reverbPresetSelect.addEventListener('change', (e) => {
+    UIAudio.setReverbPreset(e.target.value);
+    UIAudio.playUISound('click', { pitch: 980 });
+    logEvent(`Reverb preset: ${e.target.value}`);
+  });
+
+  // panner automation selection
+  pannerAutomationSelect.addEventListener('change', (e) => {
+    const mode = e.target.value;
+    UIAudio.stopPannerAutomation();
+    if (mode !== 'off') UIAudio.setPannerAutomation(mode);
+    UIAudio.playUISound('click', { pitch: 820 });
+    logEvent(`Panner automation: ${mode}`);
+  });
+
+  // Engage & Reset
+  engageBtn.addEventListener('click', () => {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    UIAudio.playUISound('engage');
+    gsap.fromTo('#command-center', { filter: 'hue-rotate(0deg)' }, { filter: 'hue-rotate(70deg)', duration: 1.0, yoyo: true, repeat: 1 });
+    logEvent('Engage pressed — sonic jump initiated');
+    vibrate([30,20,30]);
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    UIAudio.playUISound('toggle');
+    logEvent('Interface reset');
+    powerToggle.setAttribute('aria-pressed','false'); powerToggle.textContent='OFF'; powerMeterFill.style.width='6%';
+    pulseToggle.setAttribute('aria-pressed','false'); pulseToggle.textContent='OFF'; pulseMeterFill.style.width='6%';
+    UIAudio.setDronePower(false); UIAudio.setPulse(false);
+    UIAudio.stopPannerAutomation();
+    pannerAutomationSelect.value = 'off';
+    reverbPresetSelect.value = 'small'; UIAudio.setReverbPreset('small');
+    gsap.to(freqInput, { value: 50, duration: 0.6, onUpdate: () => {
+      const v = Number(freqInput.value); document.getElementById('lever-knob').setAttribute('aria-valuenow', v); document.getElementById('lever-knob').querySelector('div').textContent = Math.round(v); UIAudio.setFilterCutoff(v);
+    }});
+  });
+
+  // About preview interaction small sound
+  document.querySelectorAll('.preview-trigger').forEach((el, idx) => {
+    el.addEventListener('click', () => {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      UIAudio.playUISound('click', { pitch: 900 + idx * 120 });
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(); o.type = 'triangle'; o.frequency.value = 220 + idx * 36;
+      const g = audioCtx.createGain(); g.gain.value = 0.0001;
+      o.connect(g); g.connect(convolver); g.connect(masterAnalyser);
+      g.gain.linearRampToValueAtTime(0.12, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+      o.start(now); o.stop(now + 0.6);
+      logEvent('Preview played'); vibrate(6);
+    });
+  });
+
+  /* =========================
+     Visual metering loop (master & drone & per-control)
+     ========================= */
+  const droneMeterCanvas = document.getElementById('droneMeter');
+  const masterMeterCanvas = document.getElementById('masterMeter');
+  const droneMeterCtx = droneMeterCanvas.getContext('2d');
+  const masterMeterCtx = masterMeterCanvas.getContext('2d');
+
+  function drawMeters(){
+    requestAnimationFrame(drawMeters);
+    // drone analyser
+    const bufD = new Uint8Array(droneAnalyser.fftSize);
+    try { droneAnalyser.getByteTimeDomainData(bufD); } catch(e){}
+    let sumD=0; for (let i=0;i<bufD.length;i++){ const v=(bufD[i]-128)/128; sumD += v*v; }
+    const rmsD = Math.sqrt(sumD / bufD.length);
+    const levelD = Math.min(1, rmsD * 2.5);
+
+    // master analyser
+    const bufM = new Uint8Array(masterAnalyser.fftSize);
+    try { masterAnalyser.getByteTimeDomainData(bufM); } catch(e){}
+    let sumM=0; for (let i=0;i<bufM.length;i++){ const v=(bufM[i]-128)/128; sumM += v*v; }
+    const rmsM = Math.sqrt(sumM / bufM.length);
+    const levelM = Math.min(1, rmsM * 2.5);
+
+    // draw drone meter
+    const w=droneMeterCanvas.width, h=droneMeterCanvas.height;
+    droneMeterCtx.clearRect(0,0,w,h);
+    droneMeterCtx.fillStyle='rgba(255,255,255,0.06)'; droneMeterCtx.fillRect(0,0,w,h);
+    const grd = droneMeterCtx.createLinearGradient(0,0,w,0); grd.addColorStop(0,'#22d3ee'); grd.addColorStop(1,'#b879ff');
+    droneMeterCtx.fillStyle = grd; droneMeterCtx.fillRect(0,0, Math.floor(w * levelD), h);
+
+    // draw master meter
+    const w2=masterMeterCanvas.width, h2=masterMeterCanvas.height;
+    masterMeterCtx.clearRect(0,0,w2,h2);
+    masterMeterCtx.fillStyle='rgba(255,255,255,0.04)'; masterMeterCtx.fillRect(0,0,w2,h2);
+    const grd2 = masterMeterCtx.createLinearGradient(0,0,w2,0); grd2.addColorStop(0,'#4ade80'); grd2.addColorStop(1,'#f472b6');
+    masterMeterCtx.fillStyle = grd2; masterMeterCtx.fillRect(0,0, Math.floor(w2 * levelM), h2);
+
+    // update small control meters (smooth)
+    masterControlMeterFill.style.width = Math.round(Math.min(100, levelM*100)) + '%';
+    // leverMeter already updated by value. We'll also reflect drone energy:
+    leverMeterFill.style.width = Math.round(Math.min(100, levelD*100*1.2)) + '%';
+    playMeterFill.style.width = Math.round(Math.min(100, levelM*90)) + '%';
+  }
+  requestAnimationFrame(drawMeters);
+
+  /* =========================
+     Music Studio: generate tracks, per-source panner automation for track playback
+     ========================= */
+  (function initMusicStudio(){
+    const playPauseBtn = document.getElementById('playPause');
+    const prevBtn = document.getElementById('prevTrack');
+    const nextBtn = document.getElementById('nextTrack');
+    const nowTitle = document.getElementById('nowTitle');
+    const nowMeta = document.getElementById('nowMeta');
+    const playlistEl = document.getElementById('playlist');
+    const seek = document.getElementById('seek');
+    const curTimeEl = document.getElementById('curTime');
+    const durTimeEl = document.getElementById('durTime');
+    const volumeEl = document.getElementById('volume');
+    const wavePreview = document.getElementById('wavePreview');
+    const visualizer = document.getElementById('visualizer');
+    const trackNotes = document.getElementById('trackNotes');
+    const playGranular = document.getElementById('playGranular');
+
+    const playlist = [];
+    let currentIndex = 0;
+    let source = null;
+    let sourcePanner = null;
+    let isPlaying = false;
+    let startTime = 0;
+    let pausedAt = 0;
+    let currentDuration = 0;
+    let rafIdVis = null;
+
+    function fmt(s){ if (!isFinite(s)) return '0:00'; s=Math.max(0,Math.floor(s)); const m=Math.floor(s/60); const sec=(s%60).toString().padStart(2,'0'); return `${m}:${sec}`; }
+
+    async function generateTrack(duration=18,type='pad',seed=1){
+      const sr = audioCtx.sampleRate; const len = Math.floor(duration*sr);
+      const buffer = audioCtx.createBuffer(1,len,sr); const ch = buffer.getChannelData(0);
+      let x = (seed * 9301 + 49297) % 233280;
+      function rnd(){ x=(x*1664525+1013904223)%4294967296; return (x/4294967296)*2 -1; }
+      for (let i=0;i<len;i++){
+        const t=i/sr;
+        if (type==='pad'){ const base=Math.sin(2*Math.PI*80*t*(1+0.002*Math.sin(t*0.05))); const mod=0.6*Math.sin(2*Math.PI*55*t*(1+0.001*Math.cos(t*0.03))); const shimmer=0.2*Math.sin(2*Math.PI*220*t*(1+0.0015*Math.sin(t*0.11))); const env=Math.exp(-0.00045*i); ch[i]=(base*0.6+mod*0.35+shimmer*0.15)*env*(0.6+0.4*rnd()); }
+        else if (type==='plucked'){ let val=0; if ((i%Math.floor(sr*0.25))<10){ val+=rnd()*0.9 } val+=0.4*Math.sin(2*Math.PI*440*t)*Math.exp(-t*2); ch[i]=val*0.6*(0.8+0.2*rnd()); }
+        else { ch[i]=rnd()*0.12*Math.exp(-0.0002*i); }
+      }
+      return buffer;
+    }
+
+    async function preparePlaylist(){
+      const tracksMeta = [
+        { title:'Lumen Wake — Pad', dur:24, type:'pad', notes:'Darker bed with airy shimmer and reverb.' },
+        { title:'Glass Tide — Arp', dur:18, type:'plucked', notes:'Pluck textures with automated panning.' },
+        { title:'Ashfall Drift — Ambient', dur:22, type:'noise', notes:'Dusty ambient textures; granular friendly.' }
+      ];
+      nowTitle.textContent='Synthesizing tracks…'; nowMeta.textContent='Generated locally';
+
+      for (let i=0;i<tracksMeta.length;i++){
+        const m = tracksMeta[i];
+        const buf = await generateTrack(m.dur,m.type,i+7);
+        playlist.push(Object.assign({}, m, { buffer: buf }));
+      }
+      buildPlaylistUI();
+      loadTrack(0,false);
+    }
+
+    function buildPlaylistUI(){
+      playlistEl.innerHTML='';
+      playlist.forEach((t,idx)=>{
+        const item = document.createElement('div');
+        item.className='playlist-item p-3 rounded-md flex items-center justify-between tactile';
+        item.innerHTML = `<div><div class="font-semibold">${t.title}</div><div class="mono text-xs text-slate-400">${t.dur}s • ${t.type}</div></div><div><button data-index="${idx}" class="tactile select-track">▶</button></div>`;
+        playlistEl.appendChild(item);
+      });
+      document.querySelectorAll('.select-track').forEach(btn=>btn.addEventListener('click', (e)=>{
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        UIAudio.playUISound('click', { pitch: 1200 });
+        loadTrack(Number(btn.dataset.index), true);
+      }));
+    }
+
+    function drawWaveformPreview(buffer){
+      const ctx = wavePreview.getContext('2d'); const w=wavePreview.width; const h=wavePreview.height;
+      ctx.clearRect(0,0,w,h); ctx.fillStyle='rgba(0,0,0,0.02)'; ctx.fillRect(0,0,w,h);
+      ctx.lineWidth=1.2; ctx.strokeStyle='rgba(29,233,230,0.9)'; ctx.beginPath();
+      const data = buffer.getChannelData(0); const step = Math.max(1, Math.floor(data.length / w));
+      for (let i=0;i<w;i++){ let min=1,max=-1; for (let j=0;j<step;j++){ const v = data[i*step+j]; if (v<min) min=v; if (v>max) max=v; } const y1=(1-(min+1)/2)*h; const y2=(1-(max+1)/2)*h; ctx.moveTo(i,y1); ctx.lineTo(i,y2); }
+      ctx.stroke();
+    }
+
+    function stopSource(){
+      if (source){ try{ source.stop(); }catch(e){} try{ source.disconnect(); }catch(e){} source=null; }
+      if (sourcePanner){ try{ sourcePanner.disconnect(); }catch(e){} sourcePanner=null; }
+    }
+
+    function loadTrack(index, autoplay=false){
+      if (index<0||index>=playlist.length) return;
+      stopSource(); currentIndex=index; pausedAt=0; isPlaying=false;
+      const meta = playlist[index]; currentDuration = meta.buffer.duration;
+      nowTitle.textContent = meta.title; nowMeta.textContent = `${meta.dur}s • ${meta.type}`; trackNotes.textContent = meta.notes || '';
+      durTimeEl.textContent = fmt(Math.round(currentDuration)); curTimeEl.textContent='0:00'; seek.value=0;
+      drawWaveformPreview(meta.buffer);
+      if (autoplay) play();
+    }
+
+    function play(){
+      if (playlist.length===0) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const meta = playlist[currentIndex];
+      source = audioCtx.createBufferSource(); source.buffer = meta.buffer;
+      // gain & panner for track
+      const gain = audioCtx.createGain(); gain.gain.value = 1.0;
+      sourcePanner = audioCtx.createStereoPanner();
+      source.connect(gain); gain.connect(sourcePanner); sourcePanner.connect(convolver); sourcePanner.connect(reverbDry);
+      source.onended = () => { if (isPlaying) nextTrack(); };
+      source.start(0, pausedAt);
+      startTime = audioCtx.currentTime - pausedAt;
+      isPlaying = true; document.getElementById('playPause').textContent = '⏸'; nowTitle.classList.add('electric-text');
+      // optionally start panning automation for track if selected (orbit/slow/random)
+      const mode = pannerAutomationSelect.value;
+      if (mode !== 'off') startSourcePannerAutomation(mode);
+      startProgressLoop();
+      UIAudio.playUISound('click', { pitch: 950 });
+      playMeterFill.style.width = '90%';
+    }
+
+    function pause(){
+      if (!isPlaying) return;
+      pausedAt = audioCtx.currentTime - startTime;
+      stopSource(); isPlaying=false; document.getElementById('playPause').textContent='▶'; nowTitle.classList.remove('electric-text'); stopProgressLoop();
+      UIAudio.playUISound('click', { pitch:700 });
+      playMeterFill.style.width = '6%';
+    }
+
+    function nextTrack(){ loadTrack((currentIndex+1)%playlist.length, true); }
+    function prevTrack(){ loadTrack((currentIndex-1+playlist.length)%playlist.length, true); }
+
+    function seekTo(seconds){
+      if (seconds < 0) seconds = 0; if (seconds > currentDuration) seconds = currentDuration;
+      pausedAt = seconds; if (isPlaying){ stopSource(); play(); } else { curTimeEl.textContent = fmt(Math.floor(pausedAt)); }
+    }
+
+    const visCtx = visualizer.getContext('2d');
+    function startProgressLoop(){
+      if (rafIdVis) cancelAnimationFrame(rafIdVis);
+      function loop(){
+        const elapsed = audioCtx.currentTime - startTime; const pos = Math.min(currentDuration, elapsed);
+        curTimeEl.textContent = fmt(Math.floor(pos)); seek.value = Math.round((pos / currentDuration) * 1000);
+        // visualizer uses masterAnalyser
+        const data = new Uint8Array(masterAnalyser.frequencyBinCount); masterAnalyser.getByteFrequencyData(data);
+        const w = visualizer.width, h = visualizer.height; visCtx.clearRect(0,0,w,h);
+        const barWidth = Math.max(1, Math.floor(w / data.length * 2)); let x = 0;
+        for (let i=0;i<data.length;i+=4){ const v = data[i]/255; const barH = v * h; visCtx.fillStyle = `rgba(29,233,230, ${0.6 * v})`; visCtx.fillRect(x, h - barH, barWidth, barH); x += barWidth + 1; if (x > w) break; }
+        rafIdVis = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+    function stopProgressLoop(){ if (rafIdVis) cancelAnimationFrame(rafIdVis), rafIdVis=null; }
+
+    // Source panner automation for current playing track
+    let sourcePannerTimer = null;
+    function startSourcePannerAutomation(mode){
+      if (!sourcePanner) return;
+      if (sourcePannerTimer) { clearInterval(sourcePannerTimer); sourcePannerTimer = null; }
+      if (mode === 'slow') {
+        sourcePannerTimer = setInterval(()=> {
+          const t = audioCtx.currentTime;
+          const pan = Math.sin(t * 0.08) * 0.6;
+          sourcePanner.pan.setTargetAtTime(pan, audioCtx.currentTime, 0.2);
+        }, 120);
+      } else if (mode === 'orbit') {
+        sourcePannerTimer = setInterval(()=> {
+          const t = audioCtx.currentTime;
+          const pan = Math.sin(t * 0.4) * 0.9;
+          sourcePanner.pan.setTargetAtTime(pan, audioCtx.currentTime, 0.08);
+        }, 60);
+      } else if (mode === 'random') {
+        sourcePannerTimer = setInterval(()=> {
+          sourcePanner.pan.setTargetAtTime((Math.random()*2 - 1), audioCtx.currentTime, 0.28);
+        }, 300);
+      }
+    }
+
+    // stop source panner automation when stopping track
+    function stopSourcePannerAutomation(){
+      if (sourcePannerTimer) { clearInterval(sourcePannerTimer); sourcePannerTimer = null; }
+    }
+
+    // Bind UI buttons
+    document.getElementById('playPause').addEventListener('click', ()=> { if (isPlaying) pause(); else play(); });
+    prevBtn.addEventListener('click', ()=> { if (audioCtx.state === 'suspended') audioCtx.resume(); prevTrack(); });
+    nextBtn.addEventListener('click', ()=> { if (audioCtx.state === 'suspended') audioCtx.resume(); nextTrack(); });
+    seek.addEventListener('input', (e) => { const val = Number(e.target.value)/1000; curTimeEl.textContent = fmt(Math.floor(val * currentDuration)); });
+    seek.addEventListener('change', (e) => { const val = Number(e.target.value)/1000; seekTo(val * currentDuration); });
+    volumeEl.addEventListener('input', (e) => { masterGain.gain.setTargetAtTime(Number(e.target.value), audioCtx.currentTime, 0.01); });
+
+    // granular
+    playGranular.addEventListener('click', ()=> { if (audioCtx.state === 'suspended') audioCtx.resume(); UIAudio.playGranularTexture(6,50); UIAudio.playUISound('click', { pitch: 1200 }); logEvent('Granular texture played'); });
+
+    // buy now triggers checkout modal
+    document.getElementById('buyNow').addEventListener('click', ()=> { if (audioCtx.state === 'suspended') audioCtx.resume(); UIAudio.playUISound('click', { pitch: 760 }); openCheckout({ title: nowTitle.textContent, amount: 29.00, image: null }); });
+
+    preparePlaylist();
+
+    // expose for debug
+    window.DOC911_MUSIC = { audioCtx, playlist };
+  })();
+
+  /* =========================
+     Gallery & image upload & lightbox (unchanged plus completeness)
+     ========================= */
+  (function initGallery(){
+    const items = [
+      { id:'img-1', title:'Lumen Market Plaza', location:'Nebula Market — Lumen District', caption:'Microglass instruments under neon canopies.', src: placeholder(0) },
+      { id:'img-2', title:'Glass Sea Horizon', location:'Dimension V.12', caption:'Light-songs refracting on crystalline tide lines.', src: placeholder(1) },
+      { id:'img-3', title:'Ashfall Plate', location:'Ruins of Oru', caption:'Photographic plate with interleaved poetry.', src: placeholder(2) },
+      { id:'img-4', title:'Mirror Spires', location:'Council of Mirrors', caption:'Spire reflections folding into impossible geometry.', src: placeholder(3) },
+      { id:'img-5', title:'Pulse Cavern', location:'Substratum IX', caption:'Bioluminescent pulses captured as long exposures.', src: placeholder(4) },
+      { id:'img-6', title:'Veil Crossing', location:'Threshold V', caption:'A thin veil between two seasons in different realities.', src: placeholder(5) },
+      { id:'img-7', title:'Starlit Overpass', location:'Station 9-L', caption:'Transit over the city of suspended lights.', src: placeholder(6) },
+      { id:'img-8', title:'Silent Bazaar', location:'Void Market', caption:'Trade stalls made of memory and dust.', src: placeholder(7) }
+    ];
+
+    const galleryRoot = document.getElementById('gallery');
+
+    function render() {
+      galleryRoot.innerHTML = '';
+      items.forEach((it, idx) => {
+        const card = document.createElement('div'); card.className = 'photo-card glass-panel tactile'; card.tabIndex=0; card.dataset.index=idx;
+        const img = document.createElement('img'); img.src = it.src; img.alt = `${it.title} — ${it.location}`; img.loading='lazy';
+        const caption = document.createElement('div'); caption.className = 'photo-caption mono'; caption.innerHTML = `<div><strong>${it.title}</strong><div style="font-size:12px; opacity:0.9">${it.location}</div></div>`;
+        card.appendChild(img); card.appendChild(caption); galleryRoot.appendChild(card);
+
+        card.addEventListener('click', ()=> openLightbox(idx));
+        card.addEventListener('keydown', (e) => { if (e.key==='Enter' || e.key===' ') { e.preventDefault(); openLightbox(idx);} });
+      });
+    }
+
+    render();
+
+    // upload replacement
+    document.getElementById('uploadImagesBtn').addEventListener('click', ()=> imageUploader.click());
+    imageUploader.addEventListener('change', (e)=> {
+      const files = Array.from(e.target.files).slice(0, items.length);
+      if (!files.length) return;
+      files.forEach((f,i)=> {
+        const reader = new FileReader();
+        reader.onload = (ev)=> { items[i].src = ev.target.result; render(); logEvent(`Replaced image ${i+1} with uploaded file`); };
+        reader.readAsDataURL(f);
+      });
+      imageUploader.value = '';
+    });
+
+    function placeholder(n){
+      const palettes = [
+        ['#6EE7F0','#C084FC'], ['#93C5FD','#A78BFA'], ['#34D399','#60A5FA'], ['#F472B6','#7C3AED'],
+        ['#FDE68A','#FDBA74'], ['#60A5FA','#34D399'], ['#A78BFA','#22D3EE'], ['#F472B6','#FDE68A']
+      ];
+      const p = palettes[n % palettes.length];
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000'>
+        <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${p[0]}'/><stop offset='1' stop-color='${p[1]}'/></linearGradient></defs>
+        <rect width='100%' height='100%' fill='url(#g)'/>
+        <rect width='100%' height='100%' fill='rgba(0,0,0,0.06)'/>
+        <g font-family='Space Grotesk, sans-serif'><text x='48' y='920' fill='rgba(255,255,255,0.95)' font-size='36' font-weight='700'>Placeholder ${n+1}</text></g>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // Lightbox
+    const lightboxRoot = document.getElementById('lightboxRoot');
+    let lbState = { open:false, idx:0, overlay:null };
+    function createLightboxElement(idx){
+      const it = items[idx];
+      const overlay = document.createElement('div'); overlay.className='lightbox-overlay';
+      overlay.setAttribute('role','dialog'); overlay.setAttribute('aria-modal','true'); overlay.tabIndex=-1;
+      const content = document.createElement('div'); content.className='lightbox-content';
+      content.innerHTML = `
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="mono text-xs text-slate-400">Memory Plate</div>
+            <h3 class="text-2xl font-bold">${it.title}</h3>
+            <div class="mono text-sm text-slate-400 mt-1">${it.location}</div>
+          </div>
+          <div class="flex gap-2">
+            <button id="lbPrev" class="tactile">◀</button>
+            <button id="lbNext" class="tactile">▶</button>
+            <button id="lbClose" class="tactile">✕</button>
+          </div>
+        </div>
+        <div style="margin-top:12px"><img class="lightbox-img" src="${it.src}" alt="${it.title}" style="width:100%; height:auto; border-radius:8px" /></div>
+        <div class="mt-4"><p class="text-slate-300">${it.caption}</p></div>
+        <div class="mt-4 flex gap-2 justify-end">
+          <button id="lbBuy" class="tactile">Buy Print</button>
+          <a id="lbDownload" class="tactile" href="${it.src}" download="${it.title.replace(/\s+/g,'_')}.jpg">Download</a>
+        </div>
+      `;
+      overlay.appendChild(content);
+      overlay.querySelector('#lbClose').addEventListener('click', closeLightbox);
+      overlay.querySelector('#lbPrev').addEventListener('click', ()=> navigateLightbox(-1));
+      overlay.querySelector('#lbNext').addEventListener('click', ()=> navigateLightbox(1));
+      overlay.querySelector('#lbBuy').addEventListener('click', ()=> openCheckout({ title: it.title, amount: 49.00, image: it.src }));
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) closeLightbox(); });
+      return overlay;
+    }
+
+    function openLightbox(idx){
+      if (lbState.open) return;
+      lbState.idx = idx;
+      const overlay = createLightboxElement(idx);
+      lightboxRoot.appendChild(overlay);
+      lbState.open = true; lbState.overlay = overlay;
+      gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.16, onStart: ()=> UIAudio.playUISound('click') });
+      overlay.querySelector('.tactile')?.focus();
+    }
+    function closeLightbox(){ if (!lbState.open) return; const overlay = lbState.overlay; gsap.to(overlay, { opacity: 0, duration: 0.12, onComplete: ()=> { overlay.remove(); lbState.open=false; lbState.overlay=null; }}); }
+    function navigateLightbox(delta){ const next = (lbState.idx + delta + items.length) % items.length; if (lbState.overlay) { const overlay = lbState.overlay; gsap.to(overlay, { opacity: 0, duration: 0.12, onComplete: ()=> { overlay.remove(); lbState.open=false; lbState.overlay=null; openLightbox(next); }}); } else openLightbox(next); }
+  })();
+
+  /* =========================
+     CHECKOUT modal (same as before, placeholder)
+     ========================= */
+  const CHECKOUT_REDIRECT_URL = ''; // set to production checkout endpoint if available
+
+  function openCheckout({ title = 'Print', amount = 29.00, image = null } = {}) {
+    const root = document.getElementById('checkoutRoot');
+    root.innerHTML = '';
+    const overlay = document.createElement('div'); overlay.className='checkout-modal'; overlay.style.background = 'rgba(0,0,0,0.6)';
+    const panel = document.createElement('div'); panel.className='checkout-panel';
+    panel.innerHTML = `
+      <h3 class="text-xl font-bold mb-2">Buy Print — ${title}</h3>
+      ${image ? `<img src="${image}" style="width:100%; height:auto; border-radius:8px; margin-bottom:10px" />` : ''}
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <label class="mono-xs">Quantity</label>
+        <input id="coQty" type="number" min="1" value="1" style="width:80px; background:#061221; color:#e6eef8; border:1px solid rgba(255,255,255,0.04); padding:6px; border-radius:6px;" />
+      </div>
+      <div style="margin-top:8px;">
+        <label class="mono-xs">Email</label>
+        <input id="coEmail" type="email" placeholder="you@example.com" style="width:100%; background:#061221; color:#e6eef8; border:1px solid rgba(255,255,255,0.04); padding:8px; border-radius:6px;" />
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end;">
+        <button id="coCancel" class="tactile">Cancel</button>
+        <button id="coProceed" class="tactile">Proceed to Checkout — $${amount.toFixed(2)}</button>
+      </div>
+      <div id="coMsg" style="margin-top:8px; color:#cfeffd; font-size:13px;"></div>
+    `;
+    overlay.appendChild(panel);
+    root.appendChild(overlay);
+    root.setAttribute('aria-hidden','false');
+
+    document.getElementById('coCancel').addEventListener('click', () => { root.innerHTML=''; root.setAttribute('aria-hidden','true'); });
+    document.getElementById('coProceed').addEventListener('click', () => {
+      const email = document.getElementById('coEmail').value;
+      const qty = Number(document.getElementById('coQty').value) || 1;
+      if (!email || !email.includes('@')) { document.getElementById('coMsg').textContent = 'Please enter a valid email.'; return; }
+      UIAudio.playUISound('engage');
+      if (CHECKOUT_REDIRECT_URL && CHECKOUT_REDIRECT_URL.length > 6) {
+        const params = new URLSearchParams({ title, email, qty: String(qty) });
+        window.location.href = CHECKOUT_REDIRECT_URL + '?' + params.toString();
+      } else {
+        document.getElementById('coMsg').textContent = 'Order simulated (prototype). In production, set CHECKOUT_REDIRECT_URL to your checkout endpoint.';
+        setTimeout(()=> { root.innerHTML=''; root.setAttribute('aria-hidden','true'); alert('Order placed (simulated). Mock receipt will be sent to ' + email); logEvent(`Simulated order: ${title} x${qty} (${email})`); }, 900);
+      }
+    });
+  }
+
+  /* =========================
+     Startup animation & first-click resume
+     ========================= */
+  document.addEventListener('DOMContentLoaded', () => {
+    const tl = gsap.timeline();
+    tl.to("#main-brand", { opacity: 1, duration: 1.2, ease: "power3.out", y: -16 })
+      .to("#sub-brand", { opacity: 1, duration: 1.0, ease: "power2.out", y: -8 }, "-=0.9")
+      .to("#cta-container", { opacity: 1, duration: 0.8, scale: 1 }, "-=0.55");
+  });
+
+  document.addEventListener('click', function firstClick(){
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    document.removeEventListener('click', firstClick);
+  }, { once: true });
+
+  // Final note in console for debugging
+  console.info('DOC911 prototype v4 loaded — audio context created. Click controls to enable sound.');
+
+  </script>
+</body>
+</html>
